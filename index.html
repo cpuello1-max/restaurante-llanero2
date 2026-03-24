@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rancho Llanero </title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3b1f0a;--bg2:#8B4513;--bg3:#DEB887;--card:rgba(0,0,0,.35);--text:#fff;--gold:#ffcc00}
+body{margin:0;font-family:Poppins;background:linear-gradient(120deg,var(--bg1),var(--bg2),var(--bg3));color:var(--text)}
+header{font-family:Rye;text-align:center;padding:20px;font-size:2em}
+.container{padding:20px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.card{background:var(--card);border-radius:16px;overflow:hidden}
+.card img{width:100%;height:150px;object-fit:cover}
+.p{padding:10px}
+button{background:var(--gold);border:none;padding:6px;border-radius:6px;cursor:pointer}
+.section{margin-top:30px}
+#cart{background:#0005;padding:10px;border-radius:10px}
+canvas{background:#caa472;display:block;margin:auto}
+</style>
+</head>
+<body>
+<header>🐄 Rancho Llanero </header>
+<div class="container">
+
+<h2>🍖 Carnes</h2>
+<div class="grid">
+<div class="card"><img src="https://images.unsplash.com/photo-1544025162-d76694265947"><div class="p"><h3>Carne Res - $20</h3><button onclick="addCart('Carne Res',20)">Agregar</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1600891964092-4316c288032e"><div class="p"><h3>Pollo - $15</h3><button onclick="addCart('Pollo',15)">Agregar</button></div></div>
+</div>
+
+<h2>🍟 Acompañamientos</h2>
+<div class="grid">
+<div class="card"><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add"><div class="p"><h3>Papas - $5</h3><button onclick="addCart('Papas',5)">Agregar</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1604908176997-431f1bcd0b2c"><div class="p"><h3>Arroz - $4</h3><button onclick="addCart('Arroz',4)">Agregar</button></div></div>
+</div>
+
+<h2>🥤 Bebidas</h2>
+<div class="grid">
+<div class="card"><img src="https://images.unsplash.com/photo-1553530666-ba11a7da3888"><div class="p"><h3>Jugo - $6</h3><button onclick="addCart('Jugo',6)">Agregar</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1514361892635-e9553b3f3c62"><div class="p"><h3>Cerveza - $8</h3><button onclick="addCart('Cerveza',8)">Agregar</button></div></div>
+</div>
+
+<h2>🛒 Carrito</h2>
+<div id="cart"></div>
+
+<h2>🎮 Juego Nivel</h2>
+<canvas id="game" width="400" height="250"></canvas>
+<p>Nivel: <span id="nivel">1</span></p>
+
+</div>
+<footer><p><b><i>Carlos Oviedo - Jose Ramirez</i></b></p></footer>
+
+<script>
+// carrito
+let cart=[];
+function addCart(n,p){cart.push({n,p});renderCart();}
+function renderCart(){let total=0;let html='';cart.forEach(i=>{total+=i.p;html+=i.n+' $'+i.p+'<br>'});html+='Total: $'+total;document.getElementById('cart').innerHTML=html;}
+
+// juego avanzado con sonidos, animación y música dinámica
+let c=document.getElementById('game'),ctx=c.getContext('2d');
+
+// cargar imagen de vaca (animación simple con movimiento)
+let cowImg=new Image();
+cowImg.src='https://cdn-icons-png.flaticon.com/512/1998/1998610.png';
+
+let cow={x:50,y:50,dx:2,dy:2,size:40};
+let score=0;
+let lives=3;
+let record=localStorage.getItem('record')||0;
+
+// sonidos
+let soundHit=new Audio('https://www.soundjay.com/button/sounds/button-16.mp3');
+let soundFail=new Audio('https://www.soundjay.com/button/sounds/button-10.mp3');
+let soundGameOver=new Audio('https://www.soundjay.com/misc/sounds/fail-buzzer-02.mp3');
+
+// música
+let music=new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+music.loop=true;music.volume=0.3;music.play();
+
+function changeMusic(){
+ if(score>10){music.src='https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';music.play();}
+ if(score>20){music.src='https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3';music.play();}
+}
+
+function draw(){
+ ctx.clearRect(0,0,400,250);
+ ctx.drawImage(cowImg,cow.x,cow.y,cow.size,cow.size);
+ ctx.fillStyle='black';
+ ctx.fillText('Puntaje: '+score,10,20);
+ ctx.fillText('Vidas: '+lives,10,40);
+ ctx.fillText('Récord: '+record,10,60);
+}
+
+function update(){
+ cow.x+=cow.dx;
+ cow.y+=cow.dy;
+
+ if(cow.x<0||cow.x>360)cow.dx*=-1;
+ if(cow.y<0||cow.y>210)cow.dy*=-1;
+
+ draw();
+ requestAnimationFrame(update);
+}
+
+c.onclick=(e)=>{
+ let rect=c.getBoundingClientRect();
+ let x=e.clientX-rect.left;
+ let y=e.clientY-rect.top;
+
+ if(x>cow.x&&x<cow.x+cow.size&&y>cow.y&&y<cow.y+cow.size){
+   score++;
+   soundHit.play();
+   cow.dx+=0.2; cow.dy+=0.2; // aumenta dificultad
+   changeMusic();
+ } else {
+   lives--;
+   soundFail.play();
+ }
+
+ if(lives<=0){
+   soundGameOver.play();
+   if(score>record){localStorage.setItem('record',score);} 
+   alert('Game Over 😢');
+   score=0; lives=3; cow.dx=2; cow.dy=2;
+ }
+ draw();
+};
+
+update();}
+setInterval(move,1500);
+c.onclick=()=>{nivel++;document.getElementById('nivel').innerText=nivel;alert('Nivel '+nivel);move();};
+draw();
+</script>
+</body>
+</html>
